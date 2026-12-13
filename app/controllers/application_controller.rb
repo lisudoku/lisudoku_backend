@@ -1,5 +1,4 @@
 class ApplicationController < ActionController::API
-  include RackSessionFix
   include AuthHelpers
 
   check_authorization if: :require_authorization?
