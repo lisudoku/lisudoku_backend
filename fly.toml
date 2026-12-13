@@ -6,12 +6,10 @@
 
 app = "lisudoku"
 primary_region = "fra"
-kill_signal = "SIGINT"
-kill_timeout = "5s"
+kill_signal = "SIGTERM"
+kill_timeout = "30s"
 swap_size_mb = 512
-
-[experimental]
-  auto_rollback = true
+auto_rollback = true
 
 [build]
   [build.args]
@@ -23,9 +21,12 @@ swap_size_mb = 512
 
 [env]
   PORT = "8080"
+  RAILS_MAX_THREADS = "20"
+  DB_POOL = "22"
+  TV_MAX_CONNECTIONS = "16"
 
 [processes]
-  web = "bin/rails fly:server"
+  web = "bin/rails server"
   worker = "bin/jobs"
 
 [metrics]
@@ -47,15 +48,17 @@ swap_size_mb = 512
     handlers = ["tls", "http"]
   [services.concurrency]
     type = "connections"
-    hard_limit = 25
-    soft_limit = 20
+    hard_limit = 100
+    soft_limit = 80
 
-  [[services.tcp_checks]]
+  [[services.http_checks]]
+    path = "/up"
+    protocol = "http"
+    method = "get"
     interval = "15s"
     timeout = "2s"
-    grace_period = "1s"
-    restart_limit = 0
+    grace_period = "15s"
 
 [[statics]]
   guest_path = "/app/public"
-  url_prefix = "/"
+  url_prefix = "/assets"
