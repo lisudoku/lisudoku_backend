@@ -19,7 +19,7 @@
 
 ARG RUBY_VERSION=4.0.6
 ARG VARIANT=jemalloc-slim
-FROM quay.io/evl.ms/fullstaq-ruby:${RUBY_VERSION}-${VARIANT} as base
+FROM quay.io/evl.ms/fullstaq-ruby:${RUBY_VERSION}-${VARIANT} AS base
 
 LABEL fly_launch_runtime="rails"
 
@@ -47,7 +47,7 @@ RUN gem update --system --no-document && \
 
 # install packages only needed at build time
 
-FROM base as build_deps
+FROM base AS build_deps
 
 ARG BUILD_PACKAGES="git build-essential libpq-dev wget vim curl gzip xz-utils libsqlite3-dev"
 ENV BUILD_PACKAGES ${BUILD_PACKAGES}
@@ -62,7 +62,7 @@ RUN --mount=type=cache,id=dev-apt-cache,sharing=locked,target=/var/cache/apt \
 
 # install gems
 
-FROM build_deps as gems
+FROM build_deps AS gems
 
 COPY Gemfile* ./
 RUN bundle install && rm -rf vendor/bundle/ruby/*/cache
@@ -71,7 +71,7 @@ RUN bundle install && rm -rf vendor/bundle/ruby/*/cache
 
 # install trainer
 
-FROM build_deps as puzzler
+FROM build_deps AS puzzler
 
 # Get Rust; NOTE: using sh for better compatibility with other base images
 RUN curl https://sh.rustup.rs -sSf | sh -s -- -y
