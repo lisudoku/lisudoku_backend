@@ -35,8 +35,10 @@ class Api::PuzzlesController < ApplicationController
     if puzzle.blank?
       unless current_user&.admin? ||
              (
-               puzzle_filters[:variant] == Puzzle.variants[:antiking] &&
-               puzzle_filters[:difficulty] == Puzzle.difficulties[:easy4x4]
+               puzzle_filters[:difficulty] == Puzzle.difficulties[:easy4x4] &&
+               # those with count 0 - either they are new ones or none can be constructed
+               # those with at least 10 - that's enough for 4x4
+               Puzzle.where(variant: puzzle_filters[:variant], difficulty: puzzle_filters[:difficulty]).count.between?(1, 9)
              )
         Honeybadger.notify(
           "Category #{puzzle_filters[:variant]} #{puzzle_filters[:difficulty]} fully solved",
