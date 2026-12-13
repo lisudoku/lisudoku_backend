@@ -1,6 +1,4 @@
-class TrainerUserSolutionJob
-  include Sidekiq::Job
-
+class TrainerUserSolutionJob < ApplicationJob
   GENERATOR_PATH = ENV.fetch('TRAINER_GENERATOR_PATH', './vendor/lisudoku_puzzler')
   TECHNIQUES = %w[NakedSingle HiddenSingle singles]
 

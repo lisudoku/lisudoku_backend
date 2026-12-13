@@ -26,12 +26,12 @@ class Puzzle < ApplicationRecord
   validates :solution, presence: true
   validate :check_solution
 
-  enum variant: %w[
+  enum :variant, %w[
     arrow antiknight antiking classic diagonal extraregions irregular killer
     kropki mixed oddeven thermo topbot noncons renban palindrome xv quadruples
     skyscraper
   ].index_by(&:itself)
-  enum difficulty: %w[
+  enum :difficulty, %w[
     easy4x4 easy6x6 hard6x6 easy9x9 medium9x9 hard9x9
   ].index_by(&:itself)
 

@@ -20,10 +20,10 @@ Join the [discord server](https://discord.gg/SGV8TQVSeT).
 4. Install the bundler `gem install bundler`
 5. Install gems `bundle install`
 6. Run migrations `rails db:setup`
-7. Start the server `rails s`
+7. Start the server `bin/dev`
 
 ## Deployment
 
 The backend is deployed on [fly.io](https://fly.io/).
 
-Deployment command: `fly deploy`
+Deployment command: `fly deploy --build-secret RAILS_MASTER_KEY="$(cat config/credentials/production.key)"`

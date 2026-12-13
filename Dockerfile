@@ -1,4 +1,4 @@
-# syntax = docker/dockerfile:experimental
+# syntax=docker/dockerfile:1
 
 # Dockerfile used to build a deployable image for a Rails application.
 # Adjust as required.
@@ -17,7 +17,7 @@
 # We recommend using the highest patch level for better security and
 # performance.
 
-ARG RUBY_VERSION=3.4.10
+ARG RUBY_VERSION=4.0.6
 ARG VARIANT=jemalloc-slim
 FROM quay.io/evl.ms/fullstaq-ruby:${RUBY_VERSION}-${VARIANT} as base
 
@@ -123,13 +123,13 @@ RUN chmod +x /app/bin/* && \
 # as necessary.  If no combination works for you, see:
 # https://fly.io/docs/rails/getting-started/existing/#access-to-environment-variables-at-build-time
 ENV SECRET_KEY_BASE 1
-# ENV AWS_ACCESS_KEY_ID=1
-# ENV AWS_SECRET_ACCESS_KEY=1
 
 # Run build task defined in lib/tasks/fly.rake
-# Note: commented because the app is API only
-# ARG BUILD_COMMAND="bin/rails fly:build"
-# RUN ${BUILD_COMMAND}
+# Note: the app is API only, but we run this for jobs UI (mission_control-jobs)
+ARG BUILD_COMMAND="bin/rails fly:build"
+RUN --mount=type=secret,id=RAILS_MASTER_KEY \
+    RAILS_MASTER_KEY="$(cat /run/secrets/RAILS_MASTER_KEY)" \
+    ${BUILD_COMMAND}
 
 # Default server start instructions.  Generally Overridden by fly.toml.
 ENV PORT 8080

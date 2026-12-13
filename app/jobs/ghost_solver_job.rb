@@ -1,5 +1,5 @@
-class GhostSolverJob
-  include Sidekiq::Job
+class GhostSolverJob < ApplicationJob
+  queue_as :ghost
 
   MIN_RUN_SECONDS = 30
 
@@ -21,7 +21,7 @@ class GhostSolverJob
 
     logger.info "Playing user solution #{user_solution.id} to TV"
 
-    id = "ghost_#{user_solution.puzzle_id}_#{SecureRandom.urlsafe_base64(2)}"
+    tv_id = "ghost_#{user_solution.puzzle_id}_#{SecureRandom.urlsafe_base64(2)}"
     solved = false
     selected_cells = []
     puzzle = user_solution.puzzle
@@ -29,7 +29,7 @@ class GhostSolverJob
     grid = Array.new(grid_size) { Array.new(grid_size) }
     cell_marks = Array.new(grid_size) { Array.new(grid_size) { {} } }
     tv_puzzle = {
-      id: id,
+      tv_id: tv_id,
       grid: grid,
       cell_marks: cell_marks,
       selected_cells: selected_cells,
@@ -87,7 +87,7 @@ class GhostSolverJob
 
     sleep 10
 
-    broadcast_remove(id)
+    broadcast_remove(tv_id)
   end
 
   def broadcast_update(tv_puzzle)
@@ -98,10 +98,10 @@ class GhostSolverJob
     })
   end
 
-  def broadcast_remove(id)
+  def broadcast_remove(tv_id)
     puzzle_remove_message = {
       type: TvChannel::MESSAGE_TYPES[:puzzle_remove],
-      data: [ id ],
+      data: [ tv_id ],
     }
     ActionCable.server.broadcast(TvChannel::CHANNEL_NAME, puzzle_remove_message)
   end

@@ -1,21 +1,15 @@
 source 'https://rubygems.org'
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby '3.4.10'
+ruby '4.0.6'
 
-gem 'rails', '~> 7.2.0'
+gem 'rails', '~> 8.1'
 
 # Use postgresql as the database for Active Record
 gem 'pg', '~> 1.1'
 
 # Use the Puma web server [https://github.com/puma/puma]
 gem 'puma', '~> 8.0.2'
-
-# Use Redis adapter to run Action Cable in production
-gem 'redis', '~> 5.4'
-
-# Use Kredis to get higher-level data types in Redis [https://github.com/rails/kredis]
-gem 'kredis', '~> 1.8.0'
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem 'tzinfo-data', platforms: %i[ mingw mswin x64_mingw jruby ]
@@ -47,14 +41,15 @@ gem 'cancancan'
 
 gem 'honeybadger', '~> 6.9.2'
 
-# Background jobs
-gem 'sidekiq', '~> 8.1.7'
-gem 'sidekiq-cron', '~> 2.4.0'
-
 gem 'newrelic_rpm', '~> 10.8'
 gem 'prometheus-client'
 
-# Remove after upgrading to Rails 8.1+
-gem "mutex_m"
-gem "observer"
-gem "json", "~> 2.7"
+gem "solid_cache", "~> 1.0"
+
+gem "solid_queue", "~> 1.7"
+
+gem "mission_control-jobs", "~> 1.3"
+
+gem "propshaft", "~> 1.3"
+
+gem "solid_cable", "~> 4.1"

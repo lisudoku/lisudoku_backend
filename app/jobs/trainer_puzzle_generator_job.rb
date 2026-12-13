@@ -1,6 +1,4 @@
-class TrainerPuzzleGeneratorJob
-  include Sidekiq::Job
-
+class TrainerPuzzleGeneratorJob < ApplicationJob
   def perform
     puts 'Processing user_solutions for trainer'
 
@@ -16,7 +14,7 @@ class TrainerPuzzleGeneratorJob
     puts "Found #{user_solution_ids.size} unprocessed user_solutions"
 
     user_solution_ids.each do |user_solution_id|
-      TrainerUserSolutionJob.perform_async(user_solution_id)
+      TrainerUserSolutionJob.perform_later(user_solution_id)
     end
   end
 end
