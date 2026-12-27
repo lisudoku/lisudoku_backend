@@ -111,7 +111,6 @@ class Api::PuzzlesController < ApplicationController
 
   def create
     authorize! :create, Puzzle
-    # TODO: check that there isn't a identical/similar puzzle
 
     puzzle = Puzzle.new(puzzle_params)
     if puzzle.save

@@ -24,6 +24,7 @@ class Puzzle < ApplicationRecord
   validate :check_constraints
   validates :solution, presence: true
   validate :check_solution
+  validate :check_not_duplicate, on: :create
 
   enum :variant, %w[
     arrow antiknight antiking classic diagonal extraregions irregular killer
@@ -101,6 +102,19 @@ class Puzzle < ApplicationRecord
     # TODO: check that regions has good format and covers the whole grid
     # TODO: check that fixed_numbers are unique, do not break sudoku (or other) rules
     # TODO: check that thermos has good format, each thermo has 1 < length <= grid_size
+  end
+
+  # The same variant with identical constraints is the same puzzle,
+  # even if it is submitted again with a different difficulty or author.
+  def check_not_duplicate
+    return if variant.blank? || !constraints.is_a?(Hash) || constraints.empty?
+
+    duplicate = Puzzle.where(variant: variant)
+                      .where('constraints::jsonb = ?::jsonb', constraints.to_json)
+                      .first
+    return unless duplicate
+
+    errors.add(:base, "identical puzzle already exists (public_id: #{duplicate.public_id})")
   end
 
   def check_solution
