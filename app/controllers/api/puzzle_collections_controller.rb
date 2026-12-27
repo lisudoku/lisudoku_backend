@@ -5,8 +5,15 @@ class Api::PuzzleCollectionsController < ApplicationController
   def index
     authorize! :read_all, PuzzleCollection
 
-    serialized_puzzle_collections = PuzzleCollection.includes(:puzzles).order(id: :desc).map do |puzzle_collection|
-      PuzzleCollectionSerializer.new(puzzle_collection).as_json
+    version = [
+      PuzzleCollection.all,
+      PuzzleCollectionsPuzzle.all,
+      Puzzle.joins(:puzzle_collections_puzzles),
+    ].map(&:cache_key_with_version)
+    serialized_puzzle_collections = Rails.cache.fetch('puzzle_collections', version: version, expires_in: 24.hours) do
+      PuzzleCollection.includes(:puzzles).order(id: :desc).map do |puzzle_collection|
+        PuzzleCollectionSerializer.new(puzzle_collection).as_json
+      end
     end
 
     render json: {
