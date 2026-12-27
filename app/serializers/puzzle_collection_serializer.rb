@@ -3,6 +3,7 @@ class PuzzleCollectionSerializer < ActiveModel::Serializer
   has_many :puzzles, serializer: PuzzleSerializer
 
   def puzzles
-    object.puzzles.sort_by { |puzzle| [puzzle.difficulty, puzzle.variant, puzzle.id] }
+    difficulty_order = Puzzle.difficulties.keys.each_with_index.to_h
+    object.puzzles.sort_by { |puzzle| [difficulty_order.fetch(puzzle.difficulty), puzzle.variant, puzzle.id] }
   end
 end
