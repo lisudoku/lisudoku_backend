@@ -1,0 +1,14 @@
+inherit_from: .rubocop_todo.yml
+
+AllCops:
+  TargetRubyVersion: 4.0
+  NewCops: enable
+  DisabledByDefault: true
+  Exclude:
+    - 'db/schema.rb'
+    - 'tmp/**/*'
+    - 'vendor/**/*'
+
+# Start with correctness checks without reformatting the existing codebase.
+Lint:
+  Enabled: true

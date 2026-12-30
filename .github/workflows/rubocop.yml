@@ -1,0 +1,20 @@
+name: RuboCop
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  rubocop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Install PostgreSQL client headers for the pg gem
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libpq-dev
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          bundler-cache: true
+      - run: bundle exec rubocop
