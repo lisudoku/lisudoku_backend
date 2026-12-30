@@ -12,6 +12,9 @@ Contributions are welcome! You can contribute by writing code, providing UI desi
 
 Join the [discord server](https://discord.gg/SGV8TQVSeT).
 
+Run `bundle exec rubocop` after installing the gems to check Ruby code locally.
+This check also runs on every pull request and does not require a running PostgreSQL server.
+
 ## Setup
 
 1. Clone the repo
