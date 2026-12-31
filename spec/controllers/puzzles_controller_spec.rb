@@ -105,6 +105,37 @@ describe 'Puzzles', type: :request do
       expect(puzzle.source_collection_id).to eq(@puzzle_data[:puzzle][:source_collection_id])
       expect(puzzle.puzzle_collections.count).to eq 1
     end
+
+    it 'rejects the same puzzle in another collection even if the clues are reordered' do
+      @puzzle_data[:puzzle][:constraints][:fixed_numbers] = [
+        { position: { row: 0, col: 0 }, value: 2 },
+        { position: { row: 1, col: 1 }, value: 4 },
+      ]
+      post_api '/api/puzzles', @puzzle_data, admin_user
+      expect(response).to have_http_status(200)
+
+      @puzzle_data[:puzzle][:source_collection_id] = other_puzzle_collection.id
+      @puzzle_data[:puzzle][:constraints][:fixed_numbers].reverse!
+      post_api '/api/puzzles', @puzzle_data, admin_user
+
+      expect(response).to have_http_status(400)
+      expect(JSON.parse(response.body)['errors']['constraints']).to be_present
+      expect(Puzzle.count).to eq 1
+      expect(other_puzzle_collection.puzzles).to be_empty
+    end
+
+    it 'allows different clues with the same solution' do
+      post_api '/api/puzzles', @puzzle_data, admin_user
+      expect(response).to have_http_status(200)
+
+      @puzzle_data[:puzzle][:constraints][:fixed_numbers] = [
+        { position: { row: 0, col: 0 }, value: 2 },
+      ]
+      post_api '/api/puzzles', @puzzle_data, admin_user
+
+      expect(response).to have_http_status(200)
+      expect(Puzzle.count).to eq 2
+    end
   end
 
   describe 'destroy' do
